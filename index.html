@@ -1699,8 +1699,9 @@ function quizQ(){
  const q=byId.get(Q.ids[Q.i]),n=Q.ids.length,r=Q.got.filter(Boolean).length;Q.ans=false;
  const bar=m==='blitz'?`<div class="qbar" id="zbar"><i></i></div><span class="tmr" id="ztm"></span>`:m==='surv'?`<div class="hearts">${[0,1,2].map(k=>HEART(k<Q.hearts)).join('')}</div><div class="qbar"><i style="width:${Math.min(100,r*4)}%"></i></div>`:`<div class="qbar"><i style="width:${Q.i/n*100}%"></i></div>`;
  const left=m==='blitz'||m==='surv'?`سؤال ${Q.i+1}`:`سؤال ${Q.i+1} من ${n}`;
- $('#qz').innerHTML=`<div class="ztop">${bar}</div><div class="qinfo"><span>${left}</span><span>الصحيح: <b id="zsc">${r}</b></span><span>+<b>${xp-Q.xp0}</b> XP</span></div><div class="qcard">${qHTML(q)}</div><div class="qnext"><button class="btn solid" type="button" id="znext" hidden>${m==='classic'||m==='rep'?(Q.i+1<n?'السؤال التالي':'النتيجة'):'التالي'}</button><button class="btn" type="button" id="znew">إنهاء</button><span class="kh">1 · 2 · 3 للإجابة، Enter للتالي</span></div>`;
+ $('#qz').innerHTML=`<div class="ztop">${bar}</div><div class="qinfo"><span>${left}</span><span>الصحيح: <b id="zsc">${r}</b></span><span>+<b>${xp-Q.xp0}</b> XP</span></div><div class="qcard">${qHTML(q)}</div><div class="qnext">${m!=='blitz'?`<button class="btn" type="button" id="zprev" ${Q.i?'':'disabled'}>→ السابق</button>`:''}<button class="btn solid" type="button" id="znext" hidden>${m==='classic'||m==='rep'?(Q.i+1<n?'السؤال التالي':'النتيجة'):'التالي'}</button><button class="btn" type="button" id="znew">إنهاء</button><span class="kh">1 · 2 · 3 للإجابة، Enter للتالي، → للسابق</span></div>`;
  if(m==='blitz'){clearInterval(timer);tickBlitz();timer=setInterval(tickBlitz,100)}
+ else if(Q.got[Q.i]!==undefined){const pk=(Q.pk||[])[Q.i];settle($('#qz .q'),q,pk===undefined?null:pk);Q.ans=true;const nb=$('#znext');nb.hidden=false;delete nb.dataset.skip;if(m==='surv'&&!Q.hearts&&Q.i===Q.got.length-1)nb.textContent='النتيجة';$('#qz .qinfo span').insertAdjacentHTML('beforeend',' · <b style="color:var(--hi)">مراجعة: جاوبته قبل</b>')}
 }
 let lastSec=0;
 function tickBlitz(){
@@ -1713,7 +1714,7 @@ function tickBlitz(){
 }
 function onAns(b,e){
  const el=b.closest('.q'),m=Q.mode,fast=m==='blitz';
- const r=answer(el,b,e,fast);Q.got[Q.i]=r?1:0;Q.ans=true;
+ const r=answer(el,b,e,fast);Q.got[Q.i]=r?1:0;(Q.pk=Q.pk||[])[Q.i]=b.dataset.v;Q.ans=true;
  $('#zsc').textContent=Q.got.filter(Boolean).length;
  const tk=Q.i;
  if(fast){if(!r)Q.end-=3000;setTimeout(()=>{if(Q&&Q.mode==='blitz'&&Q.ans&&Q.i===tk&&Date.now()<Q.end){Q.i++;quizQ()}},r?380:900);return}
@@ -1723,7 +1724,7 @@ function onAns(b,e){
 }
 function next(){
  if(!Q)return;
- if(Q.mode==='surv'){if(!Q.hearts)return quizEnd();if($('#znext').dataset.skip)return quizQ();Q.i++;return quizQ()}
+ if(Q.mode==='surv'){if($('#znext').dataset.skip)return quizQ();if(!Q.hearts&&Q.i>=Q.got.length-1)return quizEnd();Q.i++;return quizQ()}
  Q.i++;Q.i<Q.ids.length?quizQ():quizEnd();
 }
 $('#qz').addEventListener('click',e=>{
@@ -1736,6 +1737,7 @@ $('#qz').addEventListener('click',e=>{
  else if(b.id==='zgo'){startQuiz()}
  else if(b.classList.contains('op')&&!b.disabled&&!Q.ans){onAns(b,e)}
  else if(b.id==='znext'){next()}
+ else if(b.id==='zprev'){if(Q&&Q.i>0&&Q.mode!=='blitz'){Q.i--;quizQ()}}
  else if(b.id==='zredo'){const ids=Q.ids.filter((id,i)=>Q.got[i]===0);qset.mode='classic';Q={mode:'classic',ids:shuffle([...new Set(ids)]),i:0,got:[],hearts:3,end:0,xp0:xp,ans:false};quizQ()}
  else if(b.id==='znew'){clearInterval(timer);if(Q&&Q.got.length&&!b.closest('.score')&&!$('.score'))return quizEnd();Q=null;quizSetup()}
  else if(b.id==='zagain'){startQuiz()}
@@ -1746,6 +1748,7 @@ addEventListener('keydown',e=>{
  const k={'1':0,'2':1,'3':2,'١':0,'٢':1,'٣':2}[e.key];
  if(k!==undefined&&!Q.ans){const b=document.querySelectorAll('#qz .op')[k];if(b&&!b.disabled){e.preventDefault();onAns(b)}}
  else if(e.key==='Enter'&&Q.ans&&$('#znext')&&!$('#znext').hidden){e.preventDefault();next()}
+ else if(e.key==='ArrowRight'&&$('#zprev')&&!$('#zprev').disabled){e.preventDefault();$('#zprev').click()}
 });
 function quizEnd(){
  clearInterval(timer);const m=Q.mode;
