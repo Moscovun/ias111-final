@@ -1463,7 +1463,7 @@ const $=s=>document.querySelector(s);
 const qn=n=>n+(n===1?' سؤال':n===2?' سؤالان':n>=3&&n<=10?' أسئلة':' سؤالًا');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={get(k,d){try{const v=localStorage.getItem('ias111_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ias111_'+k,JSON.stringify(v))}catch(e){}}};
-let wrong=new Set(st.get('wrong',[])),good=new Set(st.get('ok',[])),done=new Set(st.get('done',[]));
+let wrong=new Set(st.get('wrong',[])),good=new Set(st.get('ok',[])),xpq=new Set(st.get('xpq',[])),done=new Set(st.get('done',[]));
 let xp=st.get('xp',0),best=st.get('best',{}),snd=st.get('snd',true),streak=0;
 const save=()=>{st.set('wrong',[...wrong]);st.set('ok',[...good]);st.set('xp',xp);st.set('best',best)};
 const byId=new Map(D.map(q=>[q.id,q]));
@@ -1530,13 +1530,15 @@ function settle(el,q,pick,noEx){
  el.querySelectorAll('.op').forEach(b=>{b.disabled=true;if(b.dataset.v===ok)b.classList.add('ok');else if(pick!==null&&b.dataset.v===String(pick))b.classList.add('no')});
  if(noEx)return;const ex=el.querySelector('.ex');ex.innerHTML=exHTML(q);ex.hidden=false;
 }
+function earn(k){if(xpq.has(k))return false;xpq.add(k);st.set('xpq',[...xpq]);return true}
 function answer(el,btn,ev,noEx){
+ if(el.dataset.ans)return null;el.dataset.ans=1;el.querySelectorAll('.op').forEach(o=>o.disabled=true);
  const q=byId.get(+el.dataset.id),pick=btn.dataset.v,right=String(pick)===String(q.a);
  let x=ev&&ev.clientX,y=ev&&ev.clientY;
  if(!x){const r=btn.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
  if(right){
   wrong.delete(q.id);good.add(q.id);streak++;
-  const g=10+Math.min(streak-1,10)*2;xp+=g;pop(x,y,'+'+g+' XP');
+  const g=earn(q.id)?10+Math.min(streak-1,10)*2:0;xp+=g;pop(x,y,g?'+'+g+' XP':'صح ✓ (الـXP مرة وحدة لكل سؤال)');
   if(streak%5===0){confetti(70,x,y);sfx.combo();setTimeout(()=>pop(innerWidth/2,innerHeight/2.6,'سلسلة '+streak+'!','big'),150)}else sfx.good();
   if(!RM){el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow')}
  }else{
@@ -1714,7 +1716,7 @@ function tickBlitz(){
 }
 function onAns(b,e){
  const el=b.closest('.q'),m=Q.mode,fast=m==='blitz';
- const r=answer(el,b,e,fast);Q.got[Q.i]=r?1:0;(Q.pk=Q.pk||[])[Q.i]=b.dataset.v;Q.ans=true;
+ if(Q.got[Q.i]!==undefined)return;Q.ans=true;const r=answer(el,b,e,fast);Q.got[Q.i]=r?1:0;(Q.pk=Q.pk||[])[Q.i]=b.dataset.v;Q.ans=true;
  $('#zsc').textContent=Q.got.filter(Boolean).length;
  const tk=Q.i;
  if(fast){if(!r)Q.end-=3000;setTimeout(()=>{if(Q&&Q.mode==='blitz'&&Q.ans&&Q.i===tk&&Date.now()<Q.end){Q.i++;quizQ()}},r?380:900);return}
@@ -1820,10 +1822,10 @@ $('#tpost').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');
 $('#tpost').addEventListener('click',e=>{
  if(e.target.closest('#tdone2')){$('#tdone').click();return}
  const b=e.target.closest('.dq .op');if(!b||b.disabled)return;
- const el=b.closest('.dq'),[u,k]=el.dataset.d.split('-').map(Number),d=EXTRA[u].drill[k],right=+b.dataset.v===d[2];
+ const el=b.closest('.dq');if(el.dataset.ans)return;el.dataset.ans=1;const [u,k]=el.dataset.d.split('-').map(Number),d=EXTRA[u].drill[k],right=+b.dataset.v===d[2];
  el.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(+o.dataset.v===d[2])o.classList.add('ok');else if(o===b)o.classList.add('no')});
  const ex=el.querySelector('.ex');ex.innerHTML=`<div class="ans">الإجابة: ${'ABC'[d[2]]} — ${esc(d[1][d[2]])}</div><div>${esc(d[3])}</div>`;ex.hidden=false;
- if(right){sfx.good();pop(e.clientX||innerWidth/2,e.clientY||innerHeight/2,'+5 XP');xp+=5;save();hud()}else{sfx.bad();if(!RM){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+ if(right){const g=earn('d'+el.dataset.d)?5:0;sfx.good();pop(e.clientX||innerWidth/2,e.clientY||innerHeight/2,g?'+5 XP':'صح ✓');xp+=g;save();hud()}else{sfx.bad();if(!RM){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
 });
 
 /* ---------- sidebar / options ---------- */
