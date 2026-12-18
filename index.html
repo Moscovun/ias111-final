@@ -221,7 +221,7 @@ button{cursor:pointer}
 <h1>فاينل الإيمان 111<span>الشرح وكل أسئلة الفاينلات في مكان واحد</span></h1>
 <p class="lead">الوحدات الثالثة والرابعة والخامسة من كتاب «ميثاق». شرح مبسط لكل موضوع، و236 سؤالًا من فاينلات 232 إلى 252 بالإجابة والشرح، وتحديات تجمع فيها نقاط وتكسر أرقامك.</p>
 <div class="exam"><span>السبت <b>10 رجب 1448</b></span><span><b>19 ديسمبر 2026</b></span><span>من <b>11</b> إلى <b>12</b> ظهرًا</span><span>مبنى <b>54</b></span></div>
-<div class="cta"><a class="btn solid" href="#quiz" data-mode="blitz">سباق 60 ثانية</a><a class="btn" href="#t1">ابدأ الشرح</a><a class="btn" href="#cram">ليلة الاختبار</a></div>
+<div id="resume" style="margin-bottom:12px"></div><div class="cta"><a class="btn solid" href="#quiz" data-mode="blitz">سباق 60 ثانية</a><a class="btn" href="#t1">ابدأ الشرح</a><a class="btn" href="#cram">ليلة الاختبار</a></div>
 </div>
 <svg class="rose" id="rose" viewBox="-330 -275 660 550" style="direction:ltr" role="img" aria-label="المواضيع السبعة وعدد أسئلة كل موضوع، والعد التنازلي للاختبار"></svg>
 </div></div>
@@ -1671,6 +1671,7 @@ function startQuiz(){
 }
 function ensure(){if(Q.i>=Q.ids.length){Q.ids=Q.ids.concat(shuffle(pool()).map(q=>q.id))}}
 function quizQ(){
+ setTimeout(persist,0);
  const m=Q.mode;if(m==='blitz'||m==='surv')ensure();
  const q=byId.get(Q.ids[Q.i]),n=Q.ids.length,r=Q.got.filter(Boolean).length;Q.ans=false;
  const bar=m==='blitz'?`<div class="qbar" id="zbar"><i></i></div><span class="tmr" id="ztm"></span>`:m==='surv'?`<div class="hearts">${[0,1,2].map(k=>HEART(k<Q.hearts)).join('')}</div><div class="qbar"><i style="width:${Math.min(100,r*4)}%"></i></div>`:`<div class="qbar"><i style="width:${Q.i/n*100}%"></i></div>`;
@@ -1739,7 +1740,7 @@ function quizEnd(){
 <div class="qnext"><button class="btn solid" type="button" id="zagain">العب مرة ثانية</button>${miss.length?'<button class="btn" type="button" id="zredo">أعد اللي أخطأت فيها</button>':''}<button class="btn" type="button" id="znew">غيّر التحدي</button></div>
 ${miss.length?`<h3 style="margin:30px 0 10px;font-size:22px;color:var(--rose)">مراجعة الأخطاء</h3><div class="qlist" style="padding-top:0">${miss.map(q=>qHTML(q)).join('')}</div>`:''}`;
  document.querySelectorAll('#qz .qlist .q').forEach(el=>settle(el,byId.get(+el.dataset.id),null));
- Q.done=true;
+ Q.done=true;persist();
  if((nb&&r>=5)||((m==='classic'||m==='rep')&&n>=5&&pct>=80)){confetti(160);sfx.end()}
 }
 
@@ -1804,7 +1805,7 @@ function side(){
  const h=location.hash.slice(1)||'home';
  $('#snavT').innerHTML=T.map((t,i)=>{const qs=cnt(i+1),m=Math.round(qs.filter(q=>good.has(q.id)).length/qs.length*100);return `<a href="#t${i+1}" class="${h==='t'+(i+1)?'on':''}"><span class="n ${done.has(i+1)?'ok':''}">${done.has(i+1)?'✓':i+1}</span>${esc(t.s)}<span class="p">${m}%</span></a>`}).join('');
  document.querySelectorAll('#snavR a,#snavM a').forEach(a=>a.classList.toggle('on',a.getAttribute('href').slice(1)===h));
- $('#sprog').innerHTML=`تقدّمك: ${done.size} / 7 أبواب<div><i style="width:${done.size/7*100}%"></i></div>`;
+ $('#sprog').innerHTML=`تقدّمك: ${done.size} / 7 أبواب<div><i style="width:${done.size/7*100}%"></i></div><small style="display:block;margin-top:6px;font-size:12.5px">ينحفظ تلقائيًا في جهازك</small>`;
  const w=$('#wrongN');w.hidden=!wrong.size;w.textContent=wrong.size;
 }
 const openSide=o=>{$('#side').classList.toggle('open',o);$('#shade').hidden=!o};
@@ -1848,6 +1849,7 @@ function mockStart(){
 }
 function mockTick(){if(!M||M.done){clearInterval(mT);return}const l=Math.max(0,M.end-Date.now()),el=$('#mkT');if(el){el.textContent=String(Math.floor(l/60000)).padStart(2,'0')+':'+String(Math.floor(l/1000)%60).padStart(2,'0');el.classList.toggle('hot',l<300000)}if(!l)mockEnd()}
 function mockQ(){
+ setTimeout(persist,0);
  const q=byId.get(M.ids[M.i]),n=M.ids.length,a=Object.keys(M.ans).length;
  $('#mk').innerHTML=`<div class="mkbar"><span class="tm" id="mkT"></span><span>أجبت <b style="color:var(--hi)">${a}</b> من ${n}</span><button class="btn solid" type="button" id="mkSub">سلّم الاختبار</button></div>
 ${M.cf?`<div class="cfm">باقي ${qn(n-a)} بدون إجابة. متأكد تبي تسلّم؟ <div class="frow" style="margin-top:8px"><button class="btn solid" type="button" id="mkYes">إيه، سلّم</button><button class="btn" type="button" id="mkNo">أكمل الحل</button></div></div>`:''}
@@ -1858,11 +1860,11 @@ ${M.cf?`<div class="cfm">باقي ${qn(n-a)} بدون إجابة. متأكد ت�
  mockTick();
 }
 function mockEnd(){
- clearInterval(mT);M.done=true;
- let r=0;const by={};
- M.ids.forEach(id=>{const q=byId.get(id),p=M.ans[id],ok=p!==undefined&&String(p)===String(q.a);(by[q.u]=by[q.u]||[0,0])[1]++;if(ok){r++;by[q.u][0]++;good.add(id);wrong.delete(id)}else if(p!==undefined){wrong.add(id);good.delete(id)}});
- const gain=r*5;xp+=gain;const prev=best.mock;best.mock=r;best.mockBest=Math.max(best.mockBest||0,r);save();hud();
- const pct=Math.round(r/35*100),mins=Math.round((Math.min(Date.now(),M.end)-M.start)/60000);
+ clearInterval(mT);M.done=true;delete M.left;
+ let r=0;const by={},first=!M.scored;
+ M.ids.forEach(id=>{const q=byId.get(id),p=M.ans[id],ok=p!==undefined&&String(p)===String(q.a);(by[q.u]=by[q.u]||[0,0])[1]++;if(ok){r++;by[q.u][0]++;if(first){good.add(id);wrong.delete(id)}}else if(p!==undefined&&first){wrong.add(id);good.delete(id)}});
+ const gain=r*5;if(first){M.prev=best.mock;xp+=gain;best.mock=r;best.mockBest=Math.max(best.mockBest||0,r);M.scored=1;if(!M.fin)M.fin=Date.now();save();hud();persist()}const prev=M.prev;
+ const pct=Math.round(r/35*100),mins=Math.round((Math.min(M.fin||Date.now(),M.end)-M.start)/60000);
  $('#mk').innerHTML=`<div class="score"><div class="big">${r} / 35</div><p>${pct}% · ${pct>=90?'ممتاز، جاهز للفاينل':pct>=75?'زين جدًا، راجع أخطاءك تحت':pct>=60?'قريب، ركّز على الأبواب الضعيفة':'ارجع لشرح الأبواب الضعيفة وأعد الاختبار'}</p>${prev!=null?`<p>المرة اللي قبل: ${prev} / 35</p>`:''}</div>
 <div class="sgrid"><div><b>${mins} د</b><span>الوقت المستخدم</span></div><div><b>+${gain}</b><span>XP</span></div><div><b>${best.mockBest}</b><span>أفضل نتيجة لك</span></div></div>
 <div class="bars" style="margin:18px 0">${Object.entries(by).sort((a,b)=>a[0]-b[0]).map(([u,[g,t]])=>`<div class="bar"><a href="#t${u}" style="color:var(--ink)">${esc(T[u-1].s)}</a><div class="tr"><i class="f" style="width:${g/t*100}%;background:var(--ok)"></i></div><b>${g}/${t}</b></div>`).join('')}</div>
@@ -1870,7 +1872,7 @@ function mockEnd(){
 <h3 style="margin:30px 0 10px;font-size:22px;color:var(--rose)">التصحيح الكامل</h3><div class="mkgrid">${M.ids.map((id,k)=>{const q=byId.get(id),p=M.ans[id];return `<button type="button" data-rv="${k}" class="${p!==undefined&&String(p)===String(q.a)?'ok':'no'}">${k+1}</button>`}).join('')}</div>
 <div class="qlist" style="padding-top:0">${M.ids.map((id,k)=>qHTML(byId.get(id),'سؤال '+(k+1))).join('')}</div>`;
  document.querySelectorAll('#mk .qlist .q').forEach(el=>{const q=byId.get(+el.dataset.id),p=M.ans[q.id];settle(el,q,p===undefined?null:p);if(p===undefined)el.querySelector('.ex').insertAdjacentHTML('afterbegin','<div class="wn">ما جاوبت هذا السؤال</div>')});
- if(pct>=80){confetti(160);sfx.end()}
+ if(pct>=80&&first){confetti(160);sfx.end()}
  side();
 }
 $('#mk').addEventListener('click',e=>{
@@ -1946,15 +1948,37 @@ function route(){
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  side();openSide(false);
  if(v==='guide')guide();if(v==='wrong')wrongView();if(v==='glossary')glossary();if(v==='match'&&!MG)mtNew();
- if(v==='mock'){if(!M)mockSetup();else if(M.done)mockEnd();else if(Date.now()>=M.end)mockEnd();else{mockQ();clearInterval(mT);mT=setInterval(mockTick,1000)}}
+ if(v==='mock'){resumeMock();if(!M)mockSetup();else if(M.done)mockEnd();else if(Date.now()>=M.end)mockEnd();else{mockQ();clearInterval(mT);mT=setInterval(mockTick,1000)}}
  if(v==='home'){home();rose()}if(v==='bank')bank();if(v==='cram')cram();
  if(v==='quiz'){if(!Q)quizSetup();else if(Q.done)quizEnd();else if(Q.mode==='blitz'&&Date.now()>=Q.end)quizEnd();else quizQ()}
  if(v==='cards'&&!deck.length)mkDeck();
  $('#prog').style.transform='scaleX(0)';
- scrollTo(0,0);snap();
+ const h0=location.hash.slice(1)||'home';if(h0!=='home')st.set('last',h0);
+ if(v!=='mock')pauseMock();
+ if(v==='home')resume();
+ if(v==='topic'&&goPos){const y=pos[+m[1]]||0;goPos=0;requestAnimationFrame(()=>scrollTo(0,y))}else scrollTo(0,0);
+ snap();
 }
-function snap(){window.claude?.hot?.snapshot?.(()=>({qset:{...qset,topics:[...qset.topics]},Q,M}))}
+let goPos=0;
+document.addEventListener('click',e=>{const b=e.target.closest('#resGo');if(!b)return;goPos=1;location.hash=b.dataset.to});
+function runState(){return {qset:{...qset,topics:[...qset.topics]},Q:Q&&Q.mode!=='blitz'?Q:null,M}}
+function persist(){st.set('run',runState())}
+function snap(){persist();window.claude?.hot?.snapshot?.(runState)}
+function pauseMock(){if(M&&!M.done&&M.left==null){M.left=Math.max(0,M.end-Date.now());clearInterval(mT);persist()}}
+function resumeMock(){if(M&&!M.done&&M.left!=null){M.end=Date.now()+M.left;delete M.left}}
+addEventListener('visibilitychange',()=>{if(document.hidden)pauseMock();else if(!$('#v-mock').hidden&&M&&!M.done){resumeMock();mT=setInterval(mockTick,1000);persist()}});
+addEventListener('pagehide',pauseMock);
+let pos=st.get('pos',{}),pt;
+addEventListener('scroll',()=>{if($('#v-topic').hidden)return;clearTimeout(pt);pt=setTimeout(()=>{pos[curT]=Math.round(scrollY);st.set('pos',pos)},400)},{passive:true});
+const VN={guide:'خطة المذاكرة',bank:'بنك الأسئلة',mock:'الاختبار التجريبي',quiz:'التحديات',cram:'ليلة الاختبار',wrong:'أخطائي',cards:'البطاقات',match:'لعبة التوصيل',glossary:'قاموس المصطلحات',numbers:'الأرقام'};
+function resume(){
+ const l=st.get('last',''),el=$('#resume');if(!el)return;
+ const mockOn=M&&!M.done,name=mockOn?'الاختبار التجريبي (باقي '+Math.ceil((M.left!=null?M.left:M.end-Date.now())/60000)+' دقيقة)':/^t[1-7]$/.test(l)?'شرح '+T[l[1]-1].n:VN[l];
+ const go=mockOn?'mock':l;
+ el.innerHTML=name&&go!=='home'?`<button class="btn" type="button" id="resGo" data-to="${go}">كمّل من حيث وقفت: ${esc(name)}</button>`:'';
+}
 function start(d){
+ if(!d||!d.qset)d=st.get('run',{});
  if(d&&d.qset){Object.assign(qset,d.qset,{topics:new Set(d.qset.topics)});Q=d.Q||null;M=d.M||null}
  hud();setInterval(()=>{countdown();miniCd()},1000);miniCd();route();
 }
