@@ -112,6 +112,9 @@ tok=dict(MIDC if MID else FIN);tok['NB']=str(len(qs))
 cfg={'p':'m_','ex':None,'odred':['T232','T233','T251']} if MID else {'p':'','ex':None,'odred':['T233','T242','T251']}
 html=tpl.replace('__CARDS__',cards).replace('__TOPICS__',topics).replace('__DATA__',data).replace('__EXTRA__',extra).replace('__CFG__',json.dumps(cfg)).replace('__SPR__',json.dumps(SPR))
 for k,v in tok.items(): html=html.replace('{{'+k+'}}',v)
+PAL={'final':{'#170911':'#0b1d3a','#211019':'#10264a','#2a1420':'#15305a','#341a28':'#1b3a6b','#4b2838':'#2a4f87','#fbeef1':'#eef4ff','#c8a5b0':'#a9bde0','#f2b8c1':'#8fd3ff','#b8485a':'#3b82f6','#7d2236':'#1d4ed8','#e298a5':'#5fb4f5','#8f2c40':'#2563eb','#3a1b25':'#1b3f75','#3a1424':'#183a6e','#3a1418':'#3a1830','#2a0d16':'#0b1d3a','rgba(23,9,17':'rgba(11,29,58','rgba(10,3,7':'rgba(3,10,22'},
+'mid':{'#170911':'#062a30','#211019':'#08343b','#2a1420':'#0b4048','#341a28':'#0f4d56','#4b2838':'#1a6670','#fbeef1':'#effcfb','#c8a5b0':'#9fd3cf','#f2b8c1':'#ffb4a2','#b8485a':'#ff7f66','#7d2236':'#0f766e','#e298a5':'#ff9e87','#8f2c40':'#e0664d','#3a1b25':'#0f5560','#3a1424':'#0d4f58','#3a1418':'#3a1a1a','#2a0d16':'#062a30','rgba(23,9,17':'rgba(6,42,48','rgba(10,3,7':'rgba(2,14,16'}}
+for a,c in PAL['mid' if MID else 'final'].items(): html=re.sub(re.escape(a),c,html,flags=re.I)
 left=re.findall(r'\{\{[A-Z]+\}\}',html)
 assert not left,left
 open(('art/' if ART else '')+('mid.html' if MID else 'index.html'),'w').write(html)
