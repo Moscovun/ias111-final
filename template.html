@@ -1104,7 +1104,7 @@ function guide(){
  const abs=D.filter(q=>q.k==='tf'&&absRe.test(q.q)),absF=abs.filter(q=>!q.a).length;
  $('#gabs').textContent=`في ال{{W}}ات السابقة جاءت ${abs.length} عبارة فيها حصر أو تعميم، و${absF} منها إجابتها «خطأ».`;
  $('#gfmt').innerHTML=`<div class="blk"><div class="big">{{NQ}}</div><p style="margin:4px 0 0">سؤال في كل {{W}}. تقريبًا <b style="color:var(--hi)">${tf}</b> صح وخطأ في البداية، وبعدها <b style="color:var(--hi)">${mc}</b> اختيار من متعدد.</p></div>
-<div class="blk"><div class="big">60 د</div><p style="margin:4px 0 0">السبت 19 ديسمبر، من 11 إلى 12 ظهرًا، مبنى 54. يعني أقل من دقيقتين لكل سؤال.</p></div>
+<div class="blk"><div class="big">60 د</div><p style="margin:4px 0 0">وقت الاختبار التجريبي ساعة، يعني أقل من دقيقتين لكل سؤال. موعد اختبارك ومكانه ووقته تأكد منها من الدكتور أو البلاك بورد.</p></div>
 <div class="blk"><div class="big">${D.filter(q=>q.rep>1).length}</div><p style="margin:4px 0 0">سؤال تكرر بنفس المعنى في أكثر من {{W}}. حلّها كلها في <a href="#quiz" data-mode="rep" style="color:var(--hi)">تحدي المكررات</a>.</p></div>`;
  const max=Math.max(...T.map((t,i)=>cnt(i+1).length));
  $('#gwt').innerHTML=T.map((t,i)=>[t,i,cnt(i+1).length]).sort((a,b)=>b[2]-a[2]).map(([t,i,n])=>`<div class="bar"><a href="#t${i+1}" style="color:var(--ink)">${esc(t.s)}</a><div class="tr"><i class="f" style="width:${n/max*100}%;background:var(--rose)"></i></div><b>${n}</b></div>`).join('');

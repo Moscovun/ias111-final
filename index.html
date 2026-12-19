@@ -224,7 +224,7 @@ button{cursor:pointer}
 <div>
 <h1>فاينل الإيمان 111<span>الشرح وكل أسئلة الفاينلات في مكان واحد</span></h1>
 <p class="lead">الوحدات الثالثة والرابعة والخامسة من كتاب «ميثاق». شرح مبسط لكل موضوع، و236 سؤالًا من فاينلات 232 إلى 252 بالإجابة والشرح، وتحديات تجمع فيها نقاط وتكسر أرقامك.</p>
-<div class="exam"><span>السبت <b>10 رجب 1448</b></span><span><b>19 ديسمبر 2026</b></span><span>من <b>11</b> إلى <b>12</b> ظهرًا</span><span>مبنى <b>54</b></span></div>
+
 <div id="resume" style="margin-bottom:12px"></div><div class="cta"><a class="btn solid" href="#quiz" data-mode="blitz">سباق 60 ثانية</a><a class="btn" href="#t1">ابدأ الشرح</a><a class="btn" href="#cram">ليلة الاختبار</a></div>
 <p style="margin:14px 0 0"><a href="mid.html" style="color:var(--hi);font-weight:700">⇆ مراجعة الميد (الوحدة 1 و2)</a></p>
 </div>
@@ -1381,7 +1381,7 @@ gloss:[['المحكم','الواضح الدلالة الذي لا يحتمل إ�
 <script>
 {
 const D=JSON.parse(document.getElementById('qdata').textContent);
-const CFG={"p": "", "ex": 1797667200000, "odred": ["T233", "T242", "T251"]},SPR={};
+const CFG={"p": "", "ex": null, "odred": ["T233", "T242", "T251"]},SPR={};
 function pic(k,id,alt){const s=SPR[k+id];if(!s)return `<img src="${k}/${id}.webp" alt="${esc(alt)}" loading="lazy">`;const [f,y,w,h,W,H]=s;
  return `<div class="spr" role="img" aria-label="${esc(alt)}" style="padding-top:${(h/w*100).toFixed(3)}%;background-image:url(${f});background-size:${(W/w*100).toFixed(3)}% auto;background-position:0 ${H>h?(y/(H-h)*100).toFixed(4):0}%"></div>`}
 const T=[
@@ -1882,7 +1882,7 @@ function guide(){
  const abs=D.filter(q=>q.k==='tf'&&absRe.test(q.q)),absF=abs.filter(q=>!q.a).length;
  $('#gabs').textContent=`في الفاينلات السابقة جاءت ${abs.length} عبارة فيها حصر أو تعميم، و${absF} منها إجابتها «خطأ».`;
  $('#gfmt').innerHTML=`<div class="blk"><div class="big">35</div><p style="margin:4px 0 0">سؤال في كل فاينل. تقريبًا <b style="color:var(--hi)">${tf}</b> صح وخطأ في البداية، وبعدها <b style="color:var(--hi)">${mc}</b> اختيار من متعدد.</p></div>
-<div class="blk"><div class="big">60 د</div><p style="margin:4px 0 0">السبت 19 ديسمبر، من 11 إلى 12 ظهرًا، مبنى 54. يعني أقل من دقيقتين لكل سؤال.</p></div>
+<div class="blk"><div class="big">60 د</div><p style="margin:4px 0 0">وقت الاختبار التجريبي ساعة، يعني أقل من دقيقتين لكل سؤال. موعد اختبارك ومكانه ووقته تأكد منها من الدكتور أو البلاك بورد.</p></div>
 <div class="blk"><div class="big">${D.filter(q=>q.rep>1).length}</div><p style="margin:4px 0 0">سؤال تكرر بنفس المعنى في أكثر من فاينل. حلّها كلها في <a href="#quiz" data-mode="rep" style="color:var(--hi)">تحدي المكررات</a>.</p></div>`;
  const max=Math.max(...T.map((t,i)=>cnt(i+1).length));
  $('#gwt').innerHTML=T.map((t,i)=>[t,i,cnt(i+1).length]).sort((a,b)=>b[2]-a[2]).map(([t,i,n])=>`<div class="bar"><a href="#t${i+1}" style="color:var(--ink)">${esc(t.s)}</a><div class="tr"><i class="f" style="width:${n/max*100}%;background:var(--rose)"></i></div><b>${n}</b></div>`).join('');

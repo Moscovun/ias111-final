@@ -82,7 +82,7 @@ extra=open(D+'extra.js').read().replace('</','<\\/')
 cards=open(D+'cards.js').read()
 FIN={'W':'فاينل','NQ':'35','NTF':'15','NMC':'20','NTW':'السبعة','UNITS':'للوحدات الثالثة والرابعة والخامسة',
  'UNITSC':'الوحدات الثالثة والرابعة والخامسة','PG':'من ص 121',
- 'EXAMDIV':'<div class="exam"><span>السبت <b>10 رجب 1448</b></span><span><b>19 ديسمبر 2026</b></span><span>من <b>11</b> إلى <b>12</b> ظهرًا</span><span>مبنى <b>54</b></span></div>',
+ 'EXAMDIV':'',
  'SWH':'mid.html','SWT':'مراجعة الميد (الوحدة 1 و2)'}
 MIDC={'W':'ميد','NQ':'30','NTF':'10','NMC':'20','NTW':'الخمسة','UNITS':'للوحدتين الأولى والثانية',
  'UNITSC':'الوحدة الأولى والثانية','PG':'حتى ص 119','EXAMDIV':'','SWH':'index.html','SWT':'مراجعة الفاينل (الوحدة 3 و4 و5)'}
@@ -109,7 +109,7 @@ if ART:
             fn=f'sp/{pre}-{k}-{g}-{ci}.webp';A.save('art/'+fn,'WEBP',quality=72 if k=='bk' else 78,method=6)
             for i,(y,w,h) in pos.items(): SPR[k+str(i)]=[fn,y,w,h,W,H]
 tok=dict(MIDC if MID else FIN);tok['NB']=str(len(qs))
-cfg={'p':'m_','ex':None,'odred':['T232','T233','T251']} if MID else {'p':'','ex':1797667200000,'odred':['T233','T242','T251']}
+cfg={'p':'m_','ex':None,'odred':['T232','T233','T251']} if MID else {'p':'','ex':None,'odred':['T233','T242','T251']}
 html=tpl.replace('__CARDS__',cards).replace('__TOPICS__',topics).replace('__DATA__',data).replace('__EXTRA__',extra).replace('__CFG__',json.dumps(cfg)).replace('__SPR__',json.dumps(SPR))
 for k,v in tok.items(): html=html.replace('{{'+k+'}}',v)
 left=re.findall(r'\{\{[A-Z]+\}\}',html)
