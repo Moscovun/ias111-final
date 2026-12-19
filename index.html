@@ -66,6 +66,7 @@ button{cursor:pointer}
 .sopts{margin-top:auto;padding:14px 12px 18px;display:grid;gap:6px;border-top:1px solid var(--line)}
 .sopts button{display:flex;align-items:center;gap:10px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600;font-size:14.5px;text-align:start}
 .sopts button[aria-pressed=true]{border-color:var(--hi);color:var(--hi)}
+.swm{display:block;margin:0 0 12px;padding:9px 12px;border:1.5px dashed var(--gold);border-radius:12px;color:var(--hi);font-weight:700;text-align:center;text-decoration:none}.swm:hover{background:var(--card2)}
 .shade{position:fixed;inset:0;z-index:35;background:rgba(10,3,7,.6)}
 #main,.top{margin-inline-start:272px}
 .top{position:sticky;top:0;z-index:30;background:var(--hdr);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -96,6 +97,7 @@ button{cursor:pointer}
 </style>
 <aside class="side" id="side" aria-label="القائمة">
 <a class="brand" href="#home"><svg width="30" height="30" viewBox="-14 -14 28 28" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" fill="#f7d35a"/><rect x="-9" y="-9" width="18" height="18" fill="#f7d35a" transform="rotate(45)"/><circle r="4.5" fill="#170911"/></svg><span>الإيمان 111<small>مراجعة الفاينل · ميثاق</small></span></a>
+<a class="swm" href="mid.html">⇆ مراجعة الميد (الوحدة 1 و2)</a>
 <div class="sprog" id="sprog"></div>
 <h4>أبواب الفاينل (من ص 121)</h4>
 <nav id="snavT"></nav>
@@ -223,6 +225,7 @@ button{cursor:pointer}
 <p class="lead">الوحدات الثالثة والرابعة والخامسة من كتاب «ميثاق». شرح مبسط لكل موضوع، و236 سؤالًا من فاينلات 232 إلى 252 بالإجابة والشرح، وتحديات تجمع فيها نقاط وتكسر أرقامك.</p>
 <div class="exam"><span>السبت <b>10 رجب 1448</b></span><span><b>19 ديسمبر 2026</b></span><span>من <b>11</b> إلى <b>12</b> ظهرًا</span><span>مبنى <b>54</b></span></div>
 <div id="resume" style="margin-bottom:12px"></div><div class="cta"><a class="btn solid" href="#quiz" data-mode="blitz">سباق 60 ثانية</a><a class="btn" href="#t1">ابدأ الشرح</a><a class="btn" href="#cram">ليلة الاختبار</a></div>
+<p style="margin:14px 0 0"><a href="mid.html" style="color:var(--hi);font-weight:700">⇆ مراجعة الميد (الوحدة 1 و2)</a></p>
 </div>
 <svg class="rose" id="rose" viewBox="-330 -275 660 550" style="direction:ltr" role="img" aria-label="المواضيع السبعة وعدد أسئلة كل موضوع، والعد التنازلي للاختبار"></svg>
 </div></div>
@@ -1365,6 +1368,7 @@ gloss:[['المحكم','الواضح الدلالة الذي لا يحتمل إ�
 <script>
 {
 const D=JSON.parse(document.getElementById('qdata').textContent);
+const CFG={"p": "", "ex": 1797667200000, "odred": ["T233", "T242", "T251"]};
 const T=[
  {n:'الإيمان بالكتب',s:'الكتب',u:'الوحدة الثالثة · الركن الثالث'},
  {n:'الإيمان بالرسل',s:'الرسل',u:'الوحدة الثالثة · الركن الرابع'},
@@ -1459,10 +1463,12 @@ const NUMS=[
 ['4','شروط التكفير: التكليف، العلم، القصد، الاختيار',6]
 ];
 
+
 const $=s=>document.querySelector(s);
 const qn=n=>n+(n===1?' سؤال':n===2?' سؤالان':n>=3&&n<=10?' أسئلة':' سؤالًا');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={get(k,d){try{const v=localStorage.getItem('ias111_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ias111_'+k,JSON.stringify(v))}catch(e){}}};
+const SHK=new Set(['opt','snd']),pk=k=>'ias111_'+(SHK.has(k)?'':CFG.p)+k;
+const st={get(k,d){try{const v=localStorage.getItem(pk(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(pk(k),JSON.stringify(v))}catch(e){}}};
 let wrong=new Set(st.get('wrong',[])),good=new Set(st.get('ok',[])),xpq=new Set(st.get('xpq',[])),done=new Set(st.get('done',[]));
 let xp=st.get('xp',0),best=st.get('best',{}),snd=st.get('snd',true),streak=0;
 const save=()=>{st.set('wrong',[...wrong]);st.set('ok',[...good]);st.set('xp',xp);st.set('best',best)};
@@ -1516,7 +1522,7 @@ function exHTML(q){
  const a=q.k==='tf'?(q.a?'صح':'خطأ'):('ABC'[q.a]+' — '+q.o[q.a]);
  return `<div class="ans">الإجابة: ${esc(a)}</div><div>${esc(q.x)}</div>${q.note?`<div class="nt">ملاحظة: ${esc(q.note)}</div>`:''}${q.warn?`<div class="wn">${esc(q.warn)}</div>`:''}<div class="bkr">${q.bp?`<button class="bkb" type="button" data-bk="${q.id}" aria-expanded="false">📖 وين في الكتاب؟ <small>ص ${q.bp} · ${['أعلى','وسط','أسفل'][q.bz]} الصفحة</small></button>`:''}${q.od?`<button class="bkb" type="button" data-od="${q.id}" aria-expanded="false">📄 من ورقة الأولد <small>${q.ex==='m'?'ميد':'فاينل'} ${q.t.slice(1)} · سؤال ${q.n}</small></button>`:''}</div><div class="bkw"></div>`;
 }
-const ODRED=new Set(['T233','T242','T251']);
+const ODRED=new Set(CFG.odred);
 document.addEventListener('click',e=>{const b=e.target.closest('.bkb');if(!b)return;e.stopPropagation();
  const w=b.parentElement.nextElementSibling,open=b.getAttribute('aria-expanded')==='true';
  b.parentElement.querySelectorAll('.bkb').forEach(x=>x.setAttribute('aria-expanded','false'));
@@ -1569,7 +1575,7 @@ function rose(){
 <g>${RM?'':'<animateTransform attributeName="transform" type="rotate" from="360 0 0" to="0 0 0" dur="90s" repeatCount="indefinite"/>'}<circle r="118" fill="none" stroke="#f2b8c1" stroke-opacity=".25" stroke-dasharray="14 10"/></g>`;
  const cols=[['#f7d35a','#e8bb2c'],['#f2b8c1','#e298a5'],['#b8485a','#8f2c40']];
  T.forEach((t,i)=>{
-  const qs=cnt(i+1),n=qs.length,a=(-90+i*360/7)*Math.PI/180,L=110+100*n/max,[c1,c2]=cols[i%3];
+  const qs=cnt(i+1),n=qs.length,a=(-90+i*360/T.length)*Math.PI/180,L=110+100*n/max,[c1,c2]=cols[i%3];
   const m=qs.filter(q=>good.has(q.id)).length/n;
   const p0=P(68,a),p1=P(L*.58,a-.3),p2=P(L,a),p3=P(L*.58,a+.3);
   const ca=Math.cos(a),lx=f((L+24)*ca),ly=(L+24)*Math.sin(a);
@@ -1580,7 +1586,8 @@ function rose(){
  svg.innerHTML=h;countdown();
 }
 function countdown(){
- const s=Date.UTC(2026,11,19,8,0),e=Date.UTC(2026,11,19,9,0),now=Date.now(),cd=$('#cd'),cl=$('#cl');if(!cd)return;
+ const s=CFG.ex,e=s+3600000,now=Date.now(),cd=$('#cd'),cl=$('#cl');if(!cd)return;
+ if(!s||now>=e+864e5){const x=$('.exam');if(x)x.remove();cd.textContent=D.length;cl.textContent='سؤال من الأولدات';return}
  if(now>=e){cd.textContent=D.length;cl.textContent='الله يوفقك';return}
  if(now>=s){cd.textContent='الآن';cl.textContent='بالتوفيق';return}
  const sec=Math.floor((s-now)/1000),d=Math.floor(sec/86400),hh=Math.floor(sec/3600)%24,mm=Math.floor(sec/60)%60,ss=sec%60,p=v=>String(v).padStart(2,'0');
@@ -1678,7 +1685,7 @@ function pool(){
 }
 function launch(m){qset.mode=m;if(m!=='classic'){qset.wrongOnly=false}Q=null;if(location.hash!=='#quiz')location.hash='quiz';else route();if(m!=='classic')startQuiz()}
 function quizSetup(){
- const p=pool(),m=qset.mode,cnt7=qset.topics.size===7;
+ const p=pool(),m=qset.mode,cnt7=qset.topics.size===T.length;
  const n=m==='classic'?(qset.n&&qset.n<p.length?qset.n:p.length):m==='rep'?p.length:null;
  $('#qz').innerHTML=`<div class="mtabs" id="zm">${MODES.map(([k,,t])=>`<button type="button" data-m="${k}" class="${m===k?'on':''}">${t}<small>${esc(bestTxt(k))}</small></button>`).join('')}</div>
 <div class="setup">
@@ -1732,7 +1739,7 @@ function next(){
 $('#qz').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.m){qset.mode=b.dataset.m;quizSetup()}
- else if(b.dataset.z){if(b.dataset.z==='all')qset.topics=all();else{const u=+b.dataset.z;if(qset.topics.size===7)qset.topics=new Set([u]);else{qset.topics.has(u)?qset.topics.delete(u):qset.topics.add(u);if(!qset.topics.size)qset.topics=all()}}quizSetup()}
+ else if(b.dataset.z){if(b.dataset.z==='all')qset.topics=all();else{const u=+b.dataset.z;if(qset.topics.size===T.length)qset.topics=new Set([u]);else{qset.topics.has(u)?qset.topics.delete(u):qset.topics.add(u);if(!qset.topics.size)qset.topics=all()}}quizSetup()}
  else if(b.dataset.n!==undefined){qset.n=+b.dataset.n;quizSetup()}
  else if(b.dataset.k!==undefined){qset.type=b.dataset.k;quizSetup()}
  else if(b.id==='zw'){qset.wrongOnly=!qset.wrongOnly;quizSetup()}
@@ -1815,7 +1822,7 @@ function topicExtras(i){
 ${HASMID?`<details class="fold"><summary>أسئلة الميد في هذا الباب <small>${qn(mids.length)}</small></summary><div class="qlist" style="padding-top:0">${mids.map(q=>qHTML(q)).join('')||'<p class="empty">لا توجد أسئلة ميد في هذا الباب.</p>'}</div></details>`:''}
 <details class="fold"><summary>أسئلة نهاية الوحدة في الكتاب <small>${E.book.length} · اضغط السؤال لترى الإجابة</small></summary><div class="bq" style="padding-bottom:16px">${E.book.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></details>
 <div class="blk"><h2>قائمة المحاضرة <small>علّم على اللي خلّصته</small></h2><ul class="chk">${E.check.map(([t,p],k)=>`<li><label><input type="checkbox" id="ck${i}-${k}" data-ck="${i}-${k}" ${chk[i+'-'+k]?'checked':''}><span>${esc(t)}</span><em>ص ${esc(p)}</em></label></li>`).join('')}</ul></div>
-<div class="tfoot"><button class="btn solid" type="button" id="tdone2">${done.has(i)?'أنهيت هذا الباب ✓':'أنهيت هذا الباب'}</button>${i<7?`<a class="btn" href="#t${i+1}">الباب التالي: ${esc(T[i].s)}</a>`:`<a class="btn" href="#mock">ادخل الاختبار التجريبي</a>`}</div>`;
+<div class="tfoot"><button class="btn solid" type="button" id="tdone2">${done.has(i)?'أنهيت هذا الباب ✓':'أنهيت هذا الباب'}</button>${i<T.length?`<a class="btn" href="#t${i+1}">الباب التالي: ${esc(T[i].s)}</a>`:`<a class="btn" href="#mock">ادخل الاختبار التجريبي</a>`}</div>`;
 }
 $('#tpre').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth'})}});
 $('#tpost').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;chk[c.dataset.ck]=c.checked;if(!c.checked)delete chk[c.dataset.ck];st.set('chk',chk);if(c.checked){sfx.good()}});
@@ -1833,7 +1840,7 @@ function side(){
  const h=location.hash.slice(1)||'home';
  $('#snavT').innerHTML=T.map((t,i)=>{const qs=cnt(i+1),m=Math.round(qs.filter(q=>good.has(q.id)).length/qs.length*100);return `<a href="#t${i+1}" class="${h==='t'+(i+1)?'on':''}"><span class="n ${done.has(i+1)?'ok':''}">${done.has(i+1)?'✓':i+1}</span>${esc(t.s)}<span class="p">${m}%</span></a>`}).join('');
  document.querySelectorAll('#snavR a,#snavM a').forEach(a=>a.classList.toggle('on',a.getAttribute('href').slice(1)===h));
- $('#sprog').innerHTML=`تقدّمك: ${done.size} / 7 أبواب<div><i style="width:${done.size/7*100}%"></i></div><small style="display:block;margin-top:6px;font-size:12.5px">ينحفظ تلقائيًا في جهازك</small>`;
+ $('#sprog').innerHTML=`تقدّمك: ${done.size} / ${T.length} أبواب<div><i style="width:${done.size/T.length*100}%"></i></div><small style="display:block;margin-top:6px;font-size:12.5px">ينحفظ تلقائيًا في جهازك</small>`;
  const w=$('#wrongN');w.hidden=!wrong.size;w.textContent=wrong.size;
 }
 const openSide=o=>{$('#side').classList.toggle('open',o);$('#shade').hidden=!o};
@@ -1845,7 +1852,7 @@ function applyOpt(){const r=document.documentElement;opt.read?r.dataset.mode='da
 $('#optRead').onclick=()=>{opt.read=!opt.read;st.set('opt',opt);applyOpt()};
 $('#optBig').onclick=()=>{opt.big=!opt.big;st.set('opt',opt);applyOpt()};
 applyOpt();
-function miniCd(){const s=Date.UTC(2026,11,19,8,0),now=Date.now(),el=$('#cdm');if(now>=s){el.innerHTML='<b>بالتوفيق في الاختبار</b>';return}const sec=Math.floor((s-now)/1000),p=v=>String(v).padStart(2,'0');el.innerHTML=`باقي على الفاينل <b>${Math.floor(sec/86400)?Math.floor(sec/86400)+' يوم و':''}${p(Math.floor(sec/3600)%24)}:${p(Math.floor(sec/60)%60)}:${p(sec%60)}</b>`}
+function miniCd(){const s=CFG.ex,now=Date.now(),el=$('#cdm');if(!el)return;if(!s||now>=s+864e5){el.innerHTML='';return}if(now>=s){el.innerHTML='<b>بالتوفيق في الاختبار</b>';return}const sec=Math.floor((s-now)/1000),p=v=>String(v).padStart(2,'0');el.innerHTML=`باقي على الفاينل <b>${Math.floor(sec/86400)?Math.floor(sec/86400)+' يوم و':''}${p(Math.floor(sec/3600)%24)}:${p(Math.floor(sec/60)%60)}:${p(sec%60)}</b>`}
 
 /* ---------- guide ---------- */
 function guide(){
