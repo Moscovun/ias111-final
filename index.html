@@ -1550,8 +1550,8 @@ function answer(el,btn,ev,noEx){
  save();hud();settle(el,q,pick,noEx);return right;
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('.op');if(!b||b.disabled)return;
- const el=b.closest('.q');if(!el||el.closest('#qz,#mk')||el.classList.contains('dq'))return;
+ const b=e.target.closest('.op');if(!b||b.disabled||!b.isConnected)return;
+ const el=b.closest('.q');if(!el||el.closest('#qz,#mk,#mkq')||el.classList.contains('dq'))return;
  answer(el,b,e);
  if(el.closest('#dlg'))mapDraw();
 });
