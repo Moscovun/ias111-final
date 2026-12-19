@@ -377,6 +377,7 @@ __TOPICS__
 .bkb:hover{background:var(--card2)}.bkb small{color:var(--mut);font-weight:400}
 .bkf{margin:10px 0 0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .bkf img{display:block;width:100%;height:auto;min-height:120px}
+.bkf .spr{width:100%;background-repeat:no-repeat}
 .bkf figcaption{background:var(--bg2);color:var(--mut);font-size:13px;padding:6px 10px}
 .empty{padding:40px 0;color:var(--mut);text-align:center}
 .shake{animation:shk .4s}
@@ -697,7 +698,9 @@ __EXTRA__
 <script>
 {
 const D=JSON.parse(document.getElementById('qdata').textContent);
-const CFG=__CFG__;
+const CFG=__CFG__,SPR=__SPR__;
+function pic(k,id,alt){const s=SPR[k+id];if(!s)return `<img src="${k}/${id}.webp" alt="${esc(alt)}" loading="lazy">`;const [f,y,w,h,W,H]=s;
+ return `<div class="spr" role="img" aria-label="${esc(alt)}" style="padding-top:${(h/w*100).toFixed(3)}%;background-image:url(${f});background-size:${(W/w*100).toFixed(3)}% auto;background-position:0 ${H>h?(y/(H-h)*100).toFixed(4):0}%"></div>`}
 __CARDS__
 
 const $=s=>document.querySelector(s);
@@ -764,8 +767,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bkb');if(!b)ret
  b.parentElement.querySelectorAll('.bkb').forEach(x=>x.setAttribute('aria-expanded','false'));
  if(open){w.innerHTML='';return}
  const bk=b.dataset.bk!==undefined,q=byId.get(+(bk?b.dataset.bk:b.dataset.od));
- w.innerHTML=bk?`<figure class="bkf"><img src="bk/${q.id}.webp" alt="مقطع من صفحة ${q.bp} في كتاب ميثاق" loading="lazy"><figcaption>كتاب ميثاق ص ${q.bp} · الخط الأحمر جنب الأسطر يحدد مكان المعلومة</figcaption></figure>`
- :`<figure class="bkf"><img src="od/${q.id}.webp" alt="سؤال ${q.n} من ورقة حل {{W}} ${q.t.slice(1)}" loading="lazy"><figcaption>ورقة حل {{W}} ${q.t.slice(1)} (${tName(q.t)}) · سؤال ${q.n} · ${q.k==='tf'?(ODRED.has(q.t)?'في هذي الورقة العبارة الحمراء = خطأ والسوداء = صح':'الجواب مكتوب في العمود اليسار'):'الإجابة الصحيحة ملوّنة بالأحمر أو مظللة'}</figcaption></figure>`;
+ w.innerHTML=bk?`<figure class="bkf">${pic('bk',q.id,'مقطع من صفحة '+q.bp+' في كتاب ميثاق')}<figcaption>كتاب ميثاق ص ${q.bp} · الخط الأحمر جنب الأسطر يحدد مكان المعلومة</figcaption></figure>`
+ :`<figure class="bkf">${pic('od',q.id,'سؤال '+q.n+' من ورقة حل {{W}} '+q.t.slice(1))}<figcaption>ورقة حل {{W}} ${q.t.slice(1)} (${tName(q.t)}) · سؤال ${q.n} · ${q.k==='tf'?(ODRED.has(q.t)?'في هذي الورقة العبارة الحمراء = خطأ والسوداء = صح':'الجواب مكتوب في العمود اليسار'):'الإجابة الصحيحة ملوّنة بالأحمر أو مظللة'}</figcaption></figure>`;
  b.setAttribute('aria-expanded','true')},true);
 function settle(el,q,pick,noEx){
  {const r=el.querySelector('.qrm');if(r)r.hidden=!wrong.has(q.id)}

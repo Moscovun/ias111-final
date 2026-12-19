@@ -86,11 +86,33 @@ FIN={'W':'فاينل','NQ':'35','NTF':'15','NMC':'20','NTW':'السبعة','UNIT
  'SWH':'mid.html','SWT':'مراجعة الميد (الوحدة 1 و2)'}
 MIDC={'W':'ميد','NQ':'30','NTF':'10','NMC':'20','NTW':'الخمسة','UNITS':'للوحدتين الأولى والثانية',
  'UNITSC':'الوحدة الأولى والثانية','PG':'حتى ص 119','EXAMDIV':'','SWH':'index.html','SWT':'مراجعة الفاينل (الوحدة 3 و4 و5)'}
+SPR={}
+ART='--art' in sys.argv
+if ART:
+    from PIL import Image
+    os.makedirs('art/sp',exist_ok=True)
+    groups={}
+    for q in qs:
+        if 'bp' in q: groups.setdefault(('bk','u%d'%q['u']),[]).append(q['id'])
+        if q.get('od'): groups.setdefault(('od',q['t']),[]).append(q['id'])
+    pre='m' if MID else 'f'
+    for (k,g),ids in groups.items():
+        ims=[(i,Image.open(f'{k}/{i}.webp').convert('RGB')) for i in ids]
+        chunks=[[]];hh=0
+        for it in ims:
+            if hh+it[1].height>16000: chunks.append([]);hh=0
+            chunks[-1].append(it);hh+=it[1].height
+        for ci,ch in enumerate(chunks):
+            W=max(im.width for _,im in ch);H=sum(im.height for _,im in ch)
+            A=Image.new('RGB',(W,H),'white');y=0;pos={}
+            for i,im in ch: A.paste(im,(0,y));pos[i]=(y,im.width,im.height);y+=im.height
+            fn=f'sp/{pre}-{k}-{g}-{ci}.webp';A.save('art/'+fn,'WEBP',quality=72 if k=='bk' else 78,method=6)
+            for i,(y,w,h) in pos.items(): SPR[k+str(i)]=[fn,y,w,h,W,H]
 tok=dict(MIDC if MID else FIN);tok['NB']=str(len(qs))
 cfg={'p':'m_','ex':None,'odred':['T232','T233','T251']} if MID else {'p':'','ex':1797667200000,'odred':['T233','T242','T251']}
-html=tpl.replace('__CARDS__',cards).replace('__TOPICS__',topics).replace('__DATA__',data).replace('__EXTRA__',extra).replace('__CFG__',json.dumps(cfg))
+html=tpl.replace('__CARDS__',cards).replace('__TOPICS__',topics).replace('__DATA__',data).replace('__EXTRA__',extra).replace('__CFG__',json.dumps(cfg)).replace('__SPR__',json.dumps(SPR))
 for k,v in tok.items(): html=html.replace('{{'+k+'}}',v)
 left=re.findall(r'\{\{[A-Z]+\}\}',html)
 assert not left,left
-open('mid.html' if MID else 'index.html','w').write(html)
+open(('art/' if ART else '')+('mid.html' if MID else 'index.html'),'w').write(html)
 print('groups',gid,'bytes',len(html.encode()))
