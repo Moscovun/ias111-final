@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#170911;--bg2:#211019;--card:#2a1420;--card2:#341a28;--line:#4b2838;--ink:#fbeef1;--mut:#c8a5b0;--rose:#f2b8c1;--mar:#b8485a;--wine:#7d2{{NB}};--gold:#f7d35a;--gold2:#e8bb2c;--hi:#f7d35a;--ay:#f2b8c1;--hdr:rgba(23,9,17,.94);--ok:#5ed6a4;--okbg:#123227;--bad:#ff7a7a;--badbg:#3a1418;--fs:16.5px}
+:root{color-scheme:dark;--bg:#170911;--bg2:#211019;--card:#2a1420;--card2:#341a28;--line:#4b2838;--ink:#fbeef1;--mut:#c8a5b0;--rose:#f2b8c1;--mar:#b8485a;--wine:#7d2236;--gold:#f7d35a;--gold2:#e8bb2c;--hi:#f7d35a;--ay:#f2b8c1;--hdr:rgba(23,9,17,.94);--ok:#5ed6a4;--okbg:#123227;--bad:#ff7a7a;--badbg:#3a1418;--fs:16.5px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=day]{color-scheme:light;--bg:#fbf5ef;--bg2:#f3e9e1;--card:#fff;--card2:#f7eef0;--line:#e5d3d7;--ink:#241017;--mut:#6b5560;--hi:#8a2638;--ay:#8a2638;--hdr:rgba(251,245,239,.95);--ok:#0b7a55;--okbg:#e2f4ec;--bad:#c0362c;--badbg:#fbe7e4}
 :root[data-big]{--fs:19px}
@@ -811,7 +811,7 @@ function rose(){
  const S1=star(0,230,0);
  let h=`<g opacity=".9"><polygon points="${S1.a}" style="fill:var(--bg2);stroke:var(--line)" stroke-width="1.5"/><polygon points="${S1.b}" style="fill:var(--bg2);stroke:var(--line)" fill-opacity=".8" stroke-width="1.5"/></g>
 <g>${ring}${RM?'':'<animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="160s" repeatCount="indefinite"/>'}</g>
-<circle r="168" fill="none" stroke="#7d2{{NB}}" stroke-dasharray="2 8"/>
+<circle r="168" fill="none" stroke="#7d2236" stroke-dasharray="2 8"/>
 <g>${RM?'':'<animateTransform attributeName="transform" type="rotate" from="360 0 0" to="0 0 0" dur="90s" repeatCount="indefinite"/>'}<circle r="118" fill="none" stroke="#f2b8c1" stroke-opacity=".25" stroke-dasharray="14 10"/></g>`;
  const cols=[['#f7d35a','#e8bb2c'],['#f2b8c1','#e298a5'],['#b8485a','#8f2c40']];
  T.forEach((t,i)=>{
