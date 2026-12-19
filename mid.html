@@ -66,6 +66,7 @@ button{cursor:pointer}
 .sopts{margin-top:auto;padding:14px 12px 18px;display:grid;gap:6px;border-top:1px solid var(--line)}
 .sopts button{display:flex;align-items:center;gap:10px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600;font-size:14.5px;text-align:start}
 .sopts button[aria-pressed=true]{border-color:var(--hi);color:var(--hi)}
+.btn.dis{opacity:.5;pointer-events:none}
 .swm{display:block;margin:0 0 12px;padding:9px 12px;border:1.5px dashed var(--gold);border-radius:12px;color:var(--hi);font-weight:700;text-align:center;text-decoration:none}.swm:hover{background:var(--card2)}
 .shade{position:fixed;inset:0;z-index:35;background:rgba(2,14,16,.6)}
 #main,.top{margin-inline-start:272px}
@@ -225,7 +226,7 @@ button{cursor:pointer}
 <h1>ميد الإيمان 111<span>الشرح وكل أسئلة الميدات في مكان واحد</span></h1>
 <p class="lead">الوحدة الأولى والثانية من كتاب «ميثاق». شرح مبسط لكل موضوع، و200 سؤالًا من ميدات 232 إلى 252 بالإجابة والشرح، وتحديات تجمع فيها نقاط وتكسر أرقامك.</p>
 
-<div id="resume" style="margin-bottom:12px"></div><div class="cta"><a class="btn solid" href="#quiz" data-mode="blitz">سباق 60 ثانية</a><a class="btn" href="#t1">ابدأ الشرح</a><a class="btn" href="#cram">ليلة الاختبار</a></div>
+<div id="resume" style="margin-bottom:12px"></div><div class="cta"><a class="btn solid" href="#quiz" data-mode="blitz">سباق 60 ثانية</a><a class="btn" href="#t1">ابدأ الشرح</a><a class="btn" href="#cram">ليلة الاختبار</a><a class="btn" href="#quiz" id="goFresh">حل اللي ما حليته</a></div>
 <p style="margin:14px 0 0"><a href="index.html" style="color:var(--hi);font-weight:700">⇆ مراجعة الفاينل (الوحدة 3 و4 و5)</a></p>
 </div>
 <svg class="rose" id="rose" viewBox="-330 -275 660 550" style="direction:ltr" role="img" aria-label="المواضيع الخمسة وعدد أسئلة كل موضوع، والعد التنازلي للاختبار"></svg>
@@ -318,7 +319,7 @@ button{cursor:pointer}
 <div class="thead pat"><div class="wrap">
 <div class="u" id="tu"></div>
 <h1 id="tt"></h1>
-<div class="row"><span class="st" id="ts"></span><a class="btn solid" id="tquiz" href="#quiz">اختبرني في هذا الموضوع</a><button class="btn" id="tdone" type="button"></button></div>
+<div class="row"><span class="st" id="ts"></span><a class="btn solid" id="tquiz" href="#quiz">اختبرني في هذا الموضوع</a><a class="btn" id="tfresh" href="#quiz">حل اللي ما حليته</a><button class="btn" id="tdone" type="button"></button></div>
 </div></div>
 <div class="wrap"><div class="tnav" id="tnav"></div></div>
 <div class="wrap">
@@ -1285,7 +1286,7 @@ let curT=1;
 function topic(i){
  curT=i;const t=T[i-1],qs=cnt(i),tf=qs.filter(q=>q.k==='tf').length;
  $('#tu').textContent=t.u;$('#tt').textContent=t.n;
- $('#ts').textContent=`${qn(qs.length)} في الميدات السابقة: ${tf} صح وخطأ، و${qs.length-tf} اختيار من متعدد`;
+ $('#ts').textContent=`${qn(qs.length)} في الميدات السابقة: ${tf} صح وخطأ، و${qs.length-tf} اختيار من متعدد`;{const fr=qs.filter(q=>!wrong.has(q.id)&&!good.has(q.id)).length,tb=$('#tfresh');tb.textContent=fr?'حل اللي ما حليته ('+fr+')':'حليتها كلها ✓';tb.classList.toggle('dis',!fr);tb.setAttribute('aria-disabled',!fr)}
  $('#tdone').textContent=done.has(i)?'أنهيته ✓':'أنهيت هذا الموضوع';
  $('#tnav').innerHTML=T.map((x,j)=>`<a href="#t${j+1}" class="${j+1===i?'on':''}">${esc(x.s)}</a>`).join('');
  let toc='';
@@ -1295,7 +1296,8 @@ function topic(i){
 }
 $('#doc').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth'})}});
 $('#tdone').onclick=()=>{const was=done.has(curT);was?done.delete(curT):done.add(curT);st.set('done',[...done]);if(!was){confetti(80);sfx.combo();if(!best['d'+curT]){best['d'+curT]=1;xp+=25}save();hud()}topic(curT);side()};
-$('#tquiz').onclick=e=>{e.preventDefault();qset.topics=new Set([curT]);qset.wrongOnly=false;qset.savedOnly=false;qset.mode='classic';Q=null;location.hash='quiz';if(location.hash==='#quiz')route()};
+$('#tfresh').onclick=e=>{e.preventDefault();qset.topics=new Set([curT]);qset.wrongOnly=false;qset.savedOnly=false;qset.freshOnly=true;qset.mode='classic';qset.n=0;Q=null;location.hash='quiz';if(location.hash==='#quiz')route()};
+$('#tquiz').onclick=e=>{e.preventDefault();qset.topics=new Set([curT]);qset.wrongOnly=false;qset.savedOnly=false;qset.freshOnly=false;qset.mode='classic';Q=null;location.hash='quiz';if(location.hash==='#quiz')route()};
 addEventListener('scroll',()=>{const p=$('#prog');if($('#v-topic').hidden){p.style.transform='scaleX(0)';return}const h=document.documentElement;p.style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,h.scrollHeight-innerHeight))})`},{passive:true});
 
 /* ---------- bank ---------- */
@@ -1327,15 +1329,15 @@ $('#freset').onclick=()=>bank();
 addEventListener('claude:export',e=>e.detail.setRows('#blist',D.map(q=>({'الموضوع':T[q.u-1].n,'الترم':q.t,'رقم السؤال':q.n,'السؤال':q.q,'الخيارات':q.k==='tf'?'صح / خطأ':q.o.map((o,i)=>'ABC'[i]+') '+o).join(' | '),'الإجابة':q.k==='tf'?(q.a?'صح':'خطأ'):'ABC'[q.a]+') '+q.o[q.a],'الشرح':q.x,'الصفحة':q.pg||'','حالتي':good.has(q.id)?'صح':wrong.has(q.id)?'خطأ':''}))));
 
 /* ---------- quiz ---------- */
-const qset={mode:'classic',topics:all(),n:20,type:'',wrongOnly:false,savedOnly:false};
+const qset={mode:'classic',topics:all(),n:20,type:'',wrongOnly:false,savedOnly:false,freshOnly:false};
 let Q=null,timer=0;
 const HEART=on=>`<svg class="${on?'':'off'}" width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C3 14 0 10 0 6.5A6 6 0 0 1 12 4a6 6 0 0 1 12 2.5C24 10 21 14 12 21Z" fill="#ff7a7a"/></svg>`;
 function pool(){
- let p=D.filter(q=>qset.topics.has(q.u)&&(!qset.type||q.k===qset.type)&&(!qset.wrongOnly||wrong.has(q.id))&&(!qset.savedOnly||sv.has(q.id)));
+ let p=D.filter(q=>qset.topics.has(q.u)&&(!qset.type||q.k===qset.type)&&(!qset.wrongOnly||wrong.has(q.id))&&(!qset.savedOnly||sv.has(q.id))&&(!qset.freshOnly||(!wrong.has(q.id)&&!good.has(q.id))));
  if(qset.mode==='rep'){const seen=new Set();p=p.filter(q=>q.rep>1&&!seen.has(q.g)&&seen.add(q.g))}
  return p;
 }
-function launch(m){qset.mode=m;if(m!=='classic'){qset.wrongOnly=false;qset.savedOnly=false}Q=null;if(location.hash!=='#quiz')location.hash='quiz';else route();if(m!=='classic')startQuiz()}
+function launch(m){qset.mode=m;if(m!=='classic'){qset.wrongOnly=false;qset.savedOnly=false;qset.freshOnly=false}Q=null;if(location.hash!=='#quiz')location.hash='quiz';else route();if(m!=='classic')startQuiz()}
 function quizSetup(){
  const p=pool(),m=qset.mode,cnt7=qset.topics.size===T.length;
  const n=m==='classic'?(qset.n&&qset.n<p.length?qset.n:p.length):m==='rep'?p.length:null;
@@ -1343,7 +1345,7 @@ function quizSetup(){
 <div class="setup">
 <div><h3>المواضيع</h3><div class="frow"><button class="chip ${cnt7?'on':''}" type="button" data-z="all">الكل</button>${T.map((t,i)=>`<button class="chip ${qset.topics.has(i+1)&&!cnt7?'on':''}" type="button" data-z="${i+1}">${esc(t.s)}</button>`).join('')}</div></div>
 ${m==='classic'?`<div><h3>عدد الأسئلة</h3><div class="frow">${[10,20,30,0].map(k=>`<button class="chip ${qset.n===k?'on':''}" type="button" data-n="${k}">${k||'الكل'}</button>`).join('')}</div></div>`:''}
-<div><h3>النوع</h3><div class="frow">${[['','الكل'],['tf','صح وخطأ'],['mc','اختيار من متعدد']].map(([v,l])=>`<button class="chip ${qset.type===v?'on':''}" type="button" data-k="${v}">${l}</button>`).join('')}${m==='classic'?`<button class="chip ${qset.wrongOnly?'on':''}" type="button" id="zw">أخطائي فقط (${wrong.size})</button><button class="chip ${qset.savedOnly?'on':''}" type="button" id="zs">المحفوظة فقط (${sv.size})</button>`:''}</div></div>
+<div><h3>النوع</h3><div class="frow">${[['','الكل'],['tf','صح وخطأ'],['mc','اختيار من متعدد']].map(([v,l])=>`<button class="chip ${qset.type===v?'on':''}" type="button" data-k="${v}">${l}</button>`).join('')}${m==='classic'?`<button class="chip ${qset.wrongOnly?'on':''}" type="button" id="zw">أخطائي فقط (${wrong.size})</button><button class="chip ${qset.savedOnly?'on':''}" type="button" id="zs">المحفوظة فقط (${sv.size})</button><button class="chip ${qset.freshOnly?'on':''}" type="button" id="zf">ما حليتها فقط (${D.filter(q=>!wrong.has(q.id)&&!good.has(q.id)).length})</button>`:''}</div></div>
 <div class="frow"><button class="btn solid" type="button" id="zgo" ${p.length?'':'disabled'}>ابدأ${n?' ('+qn(n)+')':''}</button><span class="note">${m==='blitz'?'60 ثانية، والخطأ ينقص 3 ثواني':m==='surv'?'3 قلوب، والأسئلة ما تخلص':'المتاح بهذه الاختيارات: '+qn(p.length)}</span></div></div>`;
 }
 function startQuiz(){
@@ -1396,6 +1398,7 @@ $('#qz').addEventListener('click',e=>{
  else if(b.dataset.k!==undefined){qset.type=b.dataset.k;quizSetup()}
  else if(b.id==='zw'){qset.wrongOnly=!qset.wrongOnly;quizSetup()}
  else if(b.id==='zs'){qset.savedOnly=!qset.savedOnly;quizSetup()}
+ else if(b.id==='zf'){qset.freshOnly=!qset.freshOnly;quizSetup()}
  else if(b.id==='zgo'){startQuiz()}
  else if(b.classList.contains('op')&&!b.disabled&&!Q.ans){onAns(b,e)}
  else if(b.id==='znext'){next()}
@@ -1598,7 +1601,7 @@ function wrongView(){
  $('#wquiz').disabled=!rows.length;$('#wclear').disabled=!rows.length;
  $('#wlist').innerHTML=rows.length?rows.map(q=>qHTML(q)).join(''):'<p class="empty">ما عندك أخطاء محفوظة. حل أسئلة من البنك أو التحديات، وأي سؤال تغلط فيه بيطلع هنا.</p>';
 }
-$('#wquiz').onclick=()=>{qset.mode='classic';qset.wrongOnly=true;qset.savedOnly=false;qset.topics=all();qset.n=0;Q=null;location.hash='quiz'};
+$('#wquiz').onclick=()=>{qset.mode='classic';qset.wrongOnly=true;qset.savedOnly=false;qset.freshOnly=false;qset.topics=all();qset.n=0;Q=null;location.hash='quiz'};
 let wcf=0;$('#wclear').onclick=()=>{if(!wcf){wcf=1;$('#wclear').textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{wcf=0;$('#wclear').textContent='مسح القائمة'},3000);return}wcf=0;$('#wclear').textContent='مسح القائمة';wrong.clear();save();wrongView();side()};
 
 function savedView(){
@@ -1607,7 +1610,8 @@ function savedView(){
  $('#squiz').disabled=!rows.length;$('#sclear').disabled=!rows.length;
  $('#slist').innerHTML=rows.length?rows.map(q=>qHTML(q)).join(''):'<p class="empty">ما حفظت أي سؤال للحين. اضغط «☆ احفظ» فوق أي سؤال وبيطلع هنا.</p>';
 }
-$('#squiz').onclick=()=>{qset.mode='classic';qset.wrongOnly=false;qset.savedOnly=true;qset.topics=all();qset.n=0;Q=null;location.hash='quiz'};
+$('#goFresh').onclick=e=>{e.preventDefault();qset.mode='classic';qset.wrongOnly=false;qset.savedOnly=false;qset.freshOnly=true;qset.topics=all();Q=null;location.hash='quiz';if(location.hash==='#quiz')route()};
+$('#squiz').onclick=()=>{qset.mode='classic';qset.wrongOnly=false;qset.savedOnly=true;qset.freshOnly=false;qset.topics=all();qset.n=0;Q=null;location.hash='quiz'};
 let scf=0;$('#sclear').onclick=()=>{if(!scf){scf=1;$('#sclear').textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{scf=0;$('#sclear').textContent='مسح المحفوظة'},3000);return}scf=0;$('#sclear').textContent='مسح المحفوظة';sv.clear();st.set('sv',[]);savedView();side()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('.qbt');if(!b)return;e.preventDefault();e.stopPropagation();
